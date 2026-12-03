@@ -10,7 +10,8 @@ import { UsersService } from '../users.service';
 import { PostsService } from '../../posts/posts.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { UserResponse, PostResponse, SubscriptionResponse, LikeResponse } from '../../../core/models';
+import { UserResponse, PostResponse, SubscriptionResponse, LikeResponse, CommentResponse } from '../../../core/models';
+import { CommentsService } from '../../comments/comments.service';
 import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { ReportModalComponent } from '../../../shared/components/report-modal/report-modal.component';
@@ -293,7 +294,8 @@ import { EditPostModalComponent } from '../../posts/edit-post-modal/edit-post-mo
 
                       <a [routerLink]="['/posts', post.id]" class="post-action d-flex align-items-center gap-1">
                         <i class="bi bi-chat"></i>
-                        <span>Comment</span>
+                        <span class="fw-semibold">{{ getCommentCount(post.id) }}</span>
+                        <span>{{ getCommentCount(post.id) === 1 ? 'Comment' : 'Comments' }}</span>
                       </a>
                     </div>
                   </article>
@@ -372,6 +374,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   likedPostIds = new Set<number>();
   likeCounts = new Map<number, number>();
   likeLoadingPostIds = new Set<number>();
+  commentCounts = new Map<number, number>();
   reportTargetUserId: number | null = null;
   reportTargetPostId: number | null = null;
 
@@ -382,6 +385,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     private router: Router,
     public usersService: UsersService,
     public postsService: PostsService,
+    private commentsService: CommentsService,
     private authService: AuthService,
     private notificationService: NotificationService
   ) {}
@@ -451,6 +455,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         );
 
         this.loadLikesForPosts(this.posts);
+        this.loadCommentCountsForPosts(this.posts);
         this.loading = false;
       },
       error: (err) => {
@@ -687,12 +692,34 @@ export class ProfileComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadCommentCountsForPosts(posts: PostResponse[]): void {
+    this.commentCounts = new Map(posts.map((post) => [post.id, 0]));
+
+    if (posts.length === 0) return;
+
+    forkJoin(
+      posts.map((post) =>
+        this.commentsService.getComments(post.id).pipe(
+          catchError(() => of([] as CommentResponse[]))
+        )
+      )
+    ).subscribe((commentsByPost) => {
+      const counts = new Map<number, number>();
+      posts.forEach((post, index) => counts.set(post.id, commentsByPost[index].length));
+      this.commentCounts = counts;
+    });
+  }
+
   isPostLiked(postId: number): boolean {
     return this.likedPostIds.has(postId);
   }
 
   getLikeCount(postId: number): number {
     return this.likeCounts.get(postId) ?? 0;
+  }
+
+  getCommentCount(postId: number): number {
+    return this.commentCounts.get(postId) ?? 0;
   }
 
   isLikeLoading(postId: number): boolean {

@@ -10,7 +10,8 @@ import { PostsService } from '../posts.service';
 import { UsersService } from '../../users/users.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { LikeResponse, PostResponse, UserResponse } from '../../../core/models';
+import { CommentResponse, LikeResponse, PostResponse, UserResponse } from '../../../core/models';
+import { CommentsService } from '../../comments/comments.service';
 import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { ReportModalComponent } from '../../../shared/components/report-modal/report-modal.component';
@@ -265,7 +266,8 @@ import { EditPostModalComponent } from '../edit-post-modal/edit-post-modal.compo
 
                   <a [routerLink]="['/posts', post.id]" class="post-action d-flex align-items-center gap-1">
                     <i class="bi bi-chat"></i>
-                    <span>Comment</span>
+                    <span class="fw-semibold">{{ getCommentCount(post.id) }}</span>
+                    <span>{{ getCommentCount(post.id) === 1 ? 'Comment' : 'Comments' }}</span>
                   </a>
                 </div>
               </article>
@@ -431,6 +433,7 @@ export class PostListComponent implements OnInit {
   likedPostIds = new Set<number>();
   likeCounts = new Map<number, number>();
   likeLoadingPostIds = new Set<number>();
+  commentCounts = new Map<number, number>();
   isDiscoveryMode = false;
   currentUsername = '';
   currentAvatarUrl: string | null = null;
@@ -451,6 +454,7 @@ export class PostListComponent implements OnInit {
   constructor(
     public postsService: PostsService,
     public usersService: UsersService,
+    private commentsService: CommentsService,
     private authService: AuthService,
     private router: Router,
     private notificationService: NotificationService
@@ -488,6 +492,7 @@ export class PostListComponent implements OnInit {
           this.isDiscoveryMode = false;
           this.loading = false;
           this.loadLikesForPosts(feed);
+          this.loadCommentCountsForPosts(feed);
         } else {
           this.loadDiscoveryPosts();
         }
@@ -509,6 +514,7 @@ export class PostListComponent implements OnInit {
         this.isDiscoveryMode = true;
         this.loading = false;
         this.loadLikesForPosts(this.posts);
+        this.loadCommentCountsForPosts(this.posts);
       },
       error: (err) => {
         this.loading = false;
@@ -586,6 +592,7 @@ export class PostListComponent implements OnInit {
         this.posts = [createdPost, ...this.posts];
         this.setLikeCount(createdPost.id, 0);
         this.setPostLiked(createdPost.id, false);
+        this.setCommentCount(createdPost.id, 0);
       },
       error: (err) => {
         this.publishing = false;
@@ -664,6 +671,24 @@ export class PostListComponent implements OnInit {
     });
   }
 
+  private loadCommentCountsForPosts(posts: PostResponse[]): void {
+    this.commentCounts = new Map(posts.map((post) => [post.id, 0]));
+
+    if (posts.length === 0) return;
+
+    forkJoin(
+      posts.map((post) =>
+        this.commentsService.getComments(post.id).pipe(
+          catchError(() => of([] as CommentResponse[]))
+        )
+      )
+    ).subscribe((commentsByPost) => {
+      const counts = new Map<number, number>();
+      posts.forEach((post, index) => counts.set(post.id, commentsByPost[index].length));
+      this.commentCounts = counts;
+    });
+  }
+
   isPostLiked(postId: number): boolean {
     return this.likedPostIds.has(postId);
   }
@@ -674,6 +699,10 @@ export class PostListComponent implements OnInit {
 
   isLikeLoading(postId: number): boolean {
     return this.likeLoadingPostIds.has(postId);
+  }
+
+  getCommentCount(postId: number): number {
+    return this.commentCounts.get(postId) ?? 0;
   }
 
   private setPostLiked(postId: number, liked: boolean): void {
@@ -690,6 +719,12 @@ export class PostListComponent implements OnInit {
     const counts = new Map(this.likeCounts);
     counts.set(postId, count);
     this.likeCounts = counts;
+  }
+
+  private setCommentCount(postId: number, count: number): void {
+    const counts = new Map(this.commentCounts);
+    counts.set(postId, count);
+    this.commentCounts = counts;
   }
 
   private setLikeLoading(postId: number, loading: boolean): void {
