@@ -1,9 +1,16 @@
 // Purpose: Settings modal component with two tabs: Edit Profile and Edit Credentials.
-// Profile tab uses PUT /api/users/{id}. Credentials tab is disabled (backend endpoint pending).
+// Profile tab uses PUT /api/users/{id}. Credentials tab uses PUT /api/auth/change-password.
 // Follows the same modal pattern as ConfirmModalComponent (standalone, no NgbModal).
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators
+} from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { UsersService } from '../../../features/users/users.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -34,7 +41,7 @@ import { OwnUserProfileResponse } from '../../../core/models';
                 type="button"
                 class="btn-close"
                 aria-label="Close"
-                [disabled]="saving"
+                [disabled]="saving || changingPassword"
                 (click)="close()"></button>
             </div>
 
@@ -193,16 +200,11 @@ import { OwnUserProfileResponse } from '../../../core/models';
 
               <!-- CREDENTIALS TAB -->
               @if (!loading && activeTab === 'credentials') {
-                <div class="alert alert-warning d-flex align-items-start mb-4" role="alert">
-                  <i class="bi bi-exclamation-triangle-fill fs-5 me-2 flex-shrink-0 mt-1"></i>
-                  <div class="small">
-                    <strong>Not Available Yet:</strong> Password change functionality requires a backend endpoint
-                    (<code>PUT /api/auth/change-password</code>) that has not been implemented.
-                    This feature will be enabled in a future update.
-                  </div>
-                </div>
+                <form [formGroup]="credentialsForm" (ngSubmit)="submitCredentials()">
+                  <p class="text-muted small mb-4">
+                    Enter your current password, then choose a new one with at least 8 characters.
+                  </p>
 
-                <form [formGroup]="credentialsForm">
                   <!-- Current Password -->
                   <div class="mb-3">
                     <label for="currentPassword" class="form-label fw-semibold">Current Password</label>
@@ -212,7 +214,10 @@ import { OwnUserProfileResponse } from '../../../core/models';
                       class="form-control"
                       formControlName="currentPassword"
                       placeholder="Enter current password"
-                      [disabled]="true" />
+                      autocomplete="current-password" />
+                    @if (credentialsForm.get('currentPassword')?.touched && credentialsForm.get('currentPassword')?.hasError('required')) {
+                      <div class="text-danger small mt-1">Current password is required.</div>
+                    }
                   </div>
 
                   <!-- New Password -->
@@ -224,7 +229,12 @@ import { OwnUserProfileResponse } from '../../../core/models';
                       class="form-control"
                       formControlName="newPassword"
                       placeholder="Enter new password"
-                      [disabled]="true" />
+                      autocomplete="new-password" />
+                    @if (credentialsForm.get('newPassword')?.touched && credentialsForm.get('newPassword')?.hasError('required')) {
+                      <div class="text-danger small mt-1">New password is required.</div>
+                    } @else if (credentialsForm.get('newPassword')?.touched && credentialsForm.get('newPassword')?.hasError('minlength')) {
+                      <div class="text-danger small mt-1">New password must be at least 8 characters.</div>
+                    }
                   </div>
 
                   <!-- Confirm New Password -->
@@ -236,19 +246,37 @@ import { OwnUserProfileResponse } from '../../../core/models';
                       class="form-control"
                       formControlName="confirmNewPassword"
                       placeholder="Confirm new password"
-                      [disabled]="true" />
+                      autocomplete="new-password" />
+                    @if (credentialsForm.get('confirmNewPassword')?.touched && credentialsForm.get('confirmNewPassword')?.hasError('required')) {
+                      <div class="text-danger small mt-1">Please confirm your new password.</div>
+                    } @else if (credentialsForm.hasError('passwordsMismatch') && (credentialsForm.get('confirmNewPassword')?.touched || credentialsForm.get('newPassword')?.touched)) {
+                      <div class="text-danger small mt-1">New passwords do not match.</div>
+                    }
                   </div>
 
-                  <!-- Disabled button -->
+                  <!-- Server error -->
+                  @if (credentialError) {
+                    <div class="alert alert-danger d-flex align-items-center py-2 mb-3" role="alert">
+                      <i class="bi bi-exclamation-circle-fill me-2"></i>
+                      <span>{{ credentialError }}</span>
+                    </div>
+                  }
+
+                  <!-- Actions -->
                   <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-                    <button type="button" class="btn btn-outline-secondary" (click)="close()">
+                    <button type="button" class="btn btn-outline-secondary" (click)="close()" [disabled]="changingPassword">
                       Cancel
                     </button>
                     <button
-                      type="button"
+                      type="submit"
                       class="btn btn-primary d-inline-flex align-items-center"
-                      disabled>
-                      <i class="bi bi-lock me-1"></i>Change Password
+                      [disabled]="changingPassword || credentialsForm.invalid">
+                      @if (changingPassword) {
+                        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                        Changing...
+                      } @else {
+                        <i class="bi bi-shield-lock me-1"></i>Change Password
+                      }
                     </button>
                   </div>
                 </form>
@@ -271,9 +299,11 @@ export class SettingsModalComponent implements OnInit, OnDestroy {
   isOpen = false;
   loading = false;
   saving = false;
+  changingPassword = false;
   activeTab: 'profile' | 'credentials' = 'profile';
   profile: OwnUserProfileResponse | null = null;
   profileError = '';
+  credentialError = '';
   avatarError = '';
   selectedAvatarFile: File | null = null;
   avatarPreviewUrl: SafeUrl | null = null;
@@ -294,11 +324,24 @@ export class SettingsModalComponent implements OnInit, OnDestroy {
       bio: ['']
     });
 
-    this.credentialsForm = this.fb.group({
-      currentPassword: [{ value: '', disabled: true }],
-      newPassword: [{ value: '', disabled: true }],
-      confirmNewPassword: [{ value: '', disabled: true }]
-    });
+    this.credentialsForm = this.fb.group(
+      {
+        currentPassword: ['', [Validators.required]],
+        newPassword: ['', [Validators.required, Validators.minLength(8)]],
+        confirmNewPassword: ['', [Validators.required]]
+      },
+      { validators: SettingsModalComponent.passwordsMatchValidator }
+    );
+  }
+
+  // Group-level validator so the submit button stays disabled when the two new passwords differ.
+  private static passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
+    const newPassword = group.get('newPassword')?.value;
+    const confirmNewPassword = group.get('confirmNewPassword')?.value;
+    if (newPassword && confirmNewPassword && newPassword !== confirmNewPassword) {
+      return { passwordsMismatch: true };
+    }
+    return null;
   }
 
   ngOnInit(): void {}
@@ -311,14 +354,17 @@ export class SettingsModalComponent implements OnInit, OnDestroy {
     this.isOpen = true;
     this.activeTab = 'profile';
     this.profileError = '';
+    this.credentialError = '';
+    this.credentialsForm.reset();
     this.clearAvatarSelection();
     this.loadProfile();
   }
 
   close(): void {
-    if (this.saving) return;
+    if (this.saving || this.changingPassword) return;
     this.isOpen = false;
     this.avatarError = '';
+    this.credentialError = '';
     this.releaseAvatarPreview();
     this.closed.emit();
   }
@@ -432,6 +478,42 @@ export class SettingsModalComponent implements OnInit, OnDestroy {
       this.profileError = 'You do not have permission to update this profile.';
     } else {
       this.profileError = 'Failed to update profile. Please try again.';
+    }
+  }
+
+  submitCredentials(): void {
+    if (this.changingPassword) return;
+    if (this.credentialsForm.invalid) {
+      this.credentialsForm.markAllAsTouched();
+      return;
+    }
+
+    this.changingPassword = true;
+    this.credentialError = '';
+
+    const { currentPassword, newPassword, confirmNewPassword } = this.credentialsForm.value;
+    this.authService.changePassword({ currentPassword, newPassword, confirmNewPassword }).subscribe({
+      next: () => {
+        this.changingPassword = false;
+        this.credentialsForm.reset();
+        this.notificationService.success('Password changed successfully.');
+        this.close();
+      },
+      error: (err: any) => this.handleChangePasswordError(err)
+    });
+  }
+
+  private handleChangePasswordError(err: any): void {
+    this.changingPassword = false;
+    const serverMsg = err.error?.message || err.error?.error;
+    if (serverMsg) {
+      this.credentialError = serverMsg;
+    } else if (err.status === 400) {
+      this.credentialError = 'Please check your current password and try again.';
+    } else if (err.status === 401) {
+      this.credentialError = 'Your session has expired. Please login again.';
+    } else {
+      this.credentialError = 'Failed to change password. Please try again.';
     }
   }
 

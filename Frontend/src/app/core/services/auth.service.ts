@@ -5,9 +5,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.model';
+import { AuthResponse, ChangePasswordRequest, LoginRequest, RegisterRequest } from '../models/auth.model';
 
-export { AuthResponse, LoginRequest, RegisterRequest };
+export { AuthResponse, ChangePasswordRequest, LoginRequest, RegisterRequest };
 
 @Injectable({
   providedIn: 'root'
@@ -51,6 +51,11 @@ export class AuthService {
         }
       })
     );
+  }
+
+  // Change the logged-in user's password (backend verifies the current one)
+  changePassword(data: ChangePasswordRequest): Observable<string> {
+    return this.http.put(`${this.baseUrl}/change-password`, data, { responseType: 'text' });
   }
 
   // Save JWT token
