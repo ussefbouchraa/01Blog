@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com._Blog.app.exception.BlogExceptions.ResourceAlreadyExistsException;
 import com._Blog.app.exception.BlogExceptions.ResourceNotFoundException;
@@ -65,6 +66,7 @@ public class SubscriptionService {
     }
 
     // Delete: remove your own follow (or admin).
+    @Transactional
     public void unfollow(Long targetId) {
         subscriptionUtils.findUser(targetId);
         Subscription subscription = subscriptionRepository
@@ -72,5 +74,6 @@ public class SubscriptionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Follow not found for this user."));
         subscriptionUtils.checkPermission(subscription);
         subscriptionRepository.delete(subscription);
+        notificationUtils.removeFollowNotification(subscription.getTarget(), subscription.getSubscriber());
     }
 }

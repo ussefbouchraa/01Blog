@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com._Blog.app.comment.dto.CommentRequest;
 import com._Blog.app.comment.dto.CommentResponse;
@@ -58,9 +59,11 @@ public class CommentService {
     }
 
     // Delete: same owner/admin rule as update.
+    @Transactional
     public void deleteComment(Long id) {
         Comment comment = commentUtils.findComment(id);
         commentUtils.checkPermission(comment);
+        notificationUtils.removeCommentNotification(comment);
         commentRepository.delete(comment);
     }
 }

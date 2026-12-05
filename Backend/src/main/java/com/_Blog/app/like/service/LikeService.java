@@ -63,5 +63,6 @@ public class LikeService {
                 .orElseThrow(() -> new ResourceNotFoundException("Like not found for this post."));
         likeUtils.checkPermission(like);
         likeRepository.delete(like);
+        notificationUtils.removeLikeNotification(like.getUser(), like.getPost());
     }
 }

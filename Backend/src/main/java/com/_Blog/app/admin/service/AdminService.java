@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com._Blog.app.exception.BlogExceptions.ResourceNotFoundException;
+import com._Blog.app.notification.service.NotificationUtils;
 import com._Blog.app.post.dto.AuthorResponse;
 import com._Blog.app.post.dto.PostResponse;
 import com._Blog.app.post.entity.Post;
@@ -25,13 +26,16 @@ public class AdminService {
     private final PostRepository postRepository;
     private final ReportRepository reportRepository;
     private final PostFileService postFileService;
+    private final NotificationUtils notificationUtils;
 
     public AdminService(UserRepository userRepository, PostRepository postRepository,
-            ReportRepository reportRepository, PostFileService postFileService) {
+            ReportRepository reportRepository, PostFileService postFileService,
+            NotificationUtils notificationUtils) {
         this.userRepository = userRepository;
         this.postRepository = postRepository;
         this.reportRepository = reportRepository;
         this.postFileService = postFileService;
+        this.notificationUtils = notificationUtils;
     }
 
     public List<UserResponse> getAllUsers() {
@@ -45,6 +49,7 @@ public class AdminService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
         user.getPosts().forEach(post -> postFileService.deleteAfterCommit(post.getMediaUrl()));
+        notificationUtils.removeNotificationsCausedBy(user);
         userRepository.delete(user);
     }
 
@@ -64,6 +69,7 @@ public class AdminService {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
         String mediaUrl = post.getMediaUrl();
+        notificationUtils.removePostNotifications(post);
         postRepository.delete(post);
         postFileService.deleteAfterCommit(mediaUrl);
     }

@@ -583,7 +583,8 @@ export class PostDetailComponent implements OnInit {
         }
         this.commentDeleting = false;
         this.commentToDelete = null;
-        this.commentConfirmModal.close();
+        // dismiss() closes unconditionally; close() is blocked while loading is still true.
+        this.commentConfirmModal.dismiss();
         this.notificationService.success('Comment deleted.');
       },
       error: (err) => {

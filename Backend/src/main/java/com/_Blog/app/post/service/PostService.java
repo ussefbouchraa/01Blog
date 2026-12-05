@@ -81,6 +81,7 @@ public class PostService {
         Post post = findPost(id);
         checkPermission(post);
         String mediaUrl = post.getMediaUrl();
+        notificationUtils.removePostNotifications(post);
         postRepository.delete(post);
         postFileService.deleteAfterCommit(mediaUrl);
     }

@@ -2,8 +2,7 @@ package com._Blog.app.notification.entity;
 
 import java.time.LocalDateTime;
 
-import org.springframework.boot.jackson.autoconfigure.JacksonProperties.Factory.Constraints.Read;
-import org.springframework.context.annotation.Primary;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import com._Blog.app.post.entity.Post;
 import com._Blog.app.user.entity.User;
@@ -32,6 +31,13 @@ public class Notification {
     @ManyToOne
     @JoinColumn(name = "recipient_id", nullable = false)
     private User recipient;
+
+    // The user who caused the notification (liked, commented, followed...).
+    // Stored so a reversed action (unlike) can remove the matching notification.
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "actor_id")
+    private User actor;
 
     // The post this notification is linked to (optional)
     // related_post_id is the foreign key column in the notifications table
@@ -72,6 +78,14 @@ public class Notification {
 
     public void setRecipient(User recipient) {
         this.recipient = recipient;
+    }
+
+    public User getActor() {
+        return actor;
+    }
+
+    public void setActor(User actor) {
+        this.actor = actor;
     }
 
     public Post getRelatedPost() {

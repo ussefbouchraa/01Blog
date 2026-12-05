@@ -22,11 +22,6 @@ import { SettingsModalComponent } from '../settings-modal/settings-modal.compone
 
         <div class="app-nav-actions d-flex align-items-center ms-auto gap-3">
           @if (isLoggedIn()) {
-            <!-- Search icon -->
-            <a class="text-white-50 text-decoration-none p-1 hover-light" href="#" title="Search" (click)="$event.preventDefault()">
-              <i class="bi bi-search fs-5"></i>
-            </a>
-
             <!-- Notifications dropdown -->
             <div class="dropdown notification-dropdown-container">
               <button
@@ -50,10 +45,19 @@ import { SettingsModalComponent } from '../settings-modal/settings-modal.compone
                 class="app-dropdown dropdown-menu dropdown-menu-end notification-menu shadow border-0 mt-2 p-0"
                 data-bs-popper="static"
                 [class.show]="notificationDropdownOpen">
-                <div class="d-flex align-items-center justify-content-between px-3 py-3 border-bottom">
+                <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-3 border-bottom">
                   <h6 class="fw-bold mb-0">Notifications</h6>
                   @if (unreadCount > 0) {
-                    <span class="badge bg-danger rounded-pill">{{ unreadCount }} unread</span>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge bg-danger rounded-pill">{{ unreadCount }} unread</span>
+                      <button
+                        type="button"
+                        class="btn btn-link btn-sm p-0 text-decoration-none mark-all-read"
+                        [disabled]="markingAllAsRead"
+                        (click)="markAllAsRead($event)">
+                        Mark all read
+                      </button>
+                    </div>
                   }
                 </div>
 
@@ -235,6 +239,10 @@ import { SettingsModalComponent } from '../settings-modal/settings-modal.compone
       font-size: 0.875rem;
       line-height: 1.35;
     }
+    .mark-all-read {
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
     .unread-dot {
       width: 8px;
       height: 8px;
@@ -273,6 +281,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private markingAsReadIds = new Set<number>();
   private avatarUpdateSubscription?: Subscription;
   private routerSubscription?: Subscription;
+  private notificationStream?: EventSource;
+  markingAllAsRead = false;
 
   constructor(
     private auth: AuthService,
@@ -287,6 +297,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       this.loadUserAvatar();
       this.avatarUpdateSubscription = this.usersService.avatarUpdated$.subscribe(() => this.loadUserAvatar());
       this.refreshUnreadCount();
+      this.connectNotificationStream();
     }
 
     this.routerSubscription = this.router.events
@@ -297,6 +308,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.avatarUpdateSubscription?.unsubscribe();
     this.routerSubscription?.unsubscribe();
+    this.disconnectNotificationStream();
   }
 
   loadUserAvatar(): void {
@@ -400,6 +412,31 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return this.markingAsReadIds.has(notificationId);
   }
 
+  markAllAsRead(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!this.isLoggedIn() || this.unreadCount === 0 || this.markingAllAsRead) return;
+
+    const previousNotifications = this.notifications;
+    const previousUnreadCount = this.unreadCount;
+
+    this.markingAllAsRead = true;
+    this.notifications = this.notifications.map((item) => ({ ...item, isRead: true }));
+    this.unreadCount = 0;
+
+    this.notificationApiService.markAllAsRead().subscribe({
+      next: () => {
+        this.markingAllAsRead = false;
+      },
+      error: () => {
+        this.markingAllAsRead = false;
+        this.notifications = previousNotifications;
+        this.unreadCount = previousUnreadCount;
+      }
+    });
+  }
+
   notificationIcon(type: string): string {
     switch (type?.toLowerCase()) {
       case 'like':
@@ -429,14 +466,64 @@ export class NavbarComponent implements OnInit, OnDestroy {
     });
   }
 
+  private connectNotificationStream(): void {
+    if (!this.isLoggedIn() || this.notificationStream) return;
+
+    const stream = this.notificationApiService.connect();
+    this.notificationStream = stream;
+
+    stream.addEventListener('notification', (event: MessageEvent) => {
+      try {
+        const notification: NotificationResponse = JSON.parse(event.data);
+        if (this.notifications.some((item) => item.id === notification.id)) return;
+
+        this.notifications = [notification, ...this.notifications];
+        if (!notification.isRead) {
+          this.unreadCount++;
+        }
+      } catch {
+        // Ignore malformed events.
+      }
+    });
+
+    stream.addEventListener('notification_removed', (event: MessageEvent) => {
+      const id = Number(event.data);
+      if (!id) return;
+
+      const removed = this.notifications.find((item) => item.id === id);
+      this.notifications = this.notifications.filter((item) => item.id !== id);
+
+      if (removed) {
+        if (!removed.isRead) {
+          this.unreadCount = Math.max(0, this.unreadCount - 1);
+        }
+      } else {
+        this.refreshUnreadCount();
+      }
+    });
+
+    stream.addEventListener('notifications_read_all', () => {
+      this.notifications = this.notifications.map((item) => ({ ...item, isRead: true }));
+      this.unreadCount = 0;
+    });
+  }
+
+  private disconnectNotificationStream(): void {
+    const stream = this.notificationStream;
+    this.notificationStream = undefined;
+    stream?.close();
+  }
+
   private onNavigationEnd(): void {
     if (!this.isLoggedIn()) {
       this.notifications = [];
       this.unreadCount = 0;
       this.notificationDropdownOpen = false;
+      this.disconnectNotificationStream();
       return;
     }
 
+    this.connectNotificationStream();
     this.refreshUnreadCount();
     this.notificationDropdownOpen = false;
   }
