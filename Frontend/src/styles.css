@@ -150,9 +150,14 @@ main:has(> app-register) {
 
 /* Navbar */
 .app-navbar {
-  background: linear-gradient(135deg, #0f172a, #1e293b) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, .06);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, .18);
+  background: linear-gradient(135deg, #4f46e5, #262486) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 6px 24px rgba(79, 70, 229, .28);
+}
+
+.navbar-logo {
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .25);
 }
 
 .app-navbar .navbar-brand { letter-spacing: -.5px; }
@@ -478,11 +483,17 @@ main:has(> app-register) {
   box-shadow: 0 2px 8px rgba(15, 23, 42, .10);
 }
 
-.feed-rail { position: sticky; top: 88px; }
+.feed-rail {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr 1fr;
+  gap: 1.5rem;
+}
 
 .rail-profile {
   padding: 1rem;
-  margin-bottom: 1.5rem;
   transition: transform .2s ease, box-shadow .2s ease;
 }
 
@@ -517,11 +528,21 @@ main:has(> app-register) {
 .rail-profile-name { color: var(--ink); font-weight: 700; font-size: .9rem; }
 
 .suggest-card,
-.quick-actions-card { padding: 1.5rem; }
+.quick-actions-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
 
 .quick-actions-card {
-  margin-top: 1.5rem;
   border-color: rgba(79, 70, 229, .08);
+}
+
+/* Let the inner lists grow so content fills the shared card height. */
+.suggest-list,
+.quick-action-list {
+  flex: 1;
+  justify-content: space-between;
 }
 
 .quick-action-list {
@@ -529,6 +550,8 @@ main:has(> app-register) {
   flex-direction: column;
   gap: .5rem;
 }
+
+.suggest-empty { margin: auto 0; text-align: center; }
 
 .quick-action {
   width: 100%;
@@ -621,12 +644,12 @@ main:has(> app-register) {
     position: static;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
     gap: 1rem;
     align-items: stretch;
   }
 
-  .rail-profile { grid-column: 1 / -1; margin-bottom: 0; }
-  .quick-actions-card { margin-top: 0; }
+  .rail-profile { grid-column: 1 / -1; }
 
   /* Show the rail before the feed instead of below every post. */
   .home-layout > aside { order: -1; }
@@ -634,7 +657,7 @@ main:has(> app-register) {
 
 @media (max-width: 767.98px) {
   /* Phones: stack the cards, but keep them compact. */
-  .feed-rail { grid-template-columns: minmax(0, 1fr); }
+  .feed-rail { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr 1fr; }
   .rail-profile { padding: .85rem 1rem; }
   .suggest-card,
   .quick-actions-card { padding: 1rem; }

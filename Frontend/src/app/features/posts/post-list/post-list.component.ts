@@ -299,9 +299,9 @@ import { EditPostModalComponent } from '../edit-post-modal/edit-post-modal.compo
           <div class="wireframe-card suggest-card">
             <h6 class="suggest-heading mb-3">Suggested Friends</h6>
             @if (suggestedStudents.length === 0) {
-              <p class="text-muted small mb-0">No other students found yet.</p>
+              <p class="suggest-empty text-muted small">No other students found yet.</p>
             } @else {
-              <div class="d-flex flex-column gap-3">
+              <div class="suggest-list d-flex flex-column gap-3">
                 @for (student of suggestedStudents; track student.id) {
                   <div class="d-flex align-items-center justify-content-between">
                     <a [routerLink]="['/users', student.id]" class="text-decoration-none d-flex align-items-center gap-2 flex-grow-1 text-truncate">

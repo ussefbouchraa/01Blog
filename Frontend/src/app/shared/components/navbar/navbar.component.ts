@@ -18,7 +18,10 @@ import { SettingsModalComponent } from '../settings-modal/settings-modal.compone
   template: `
     <nav class="app-navbar navbar navbar-expand-lg navbar-dark py-2">
       <div class="container app-nav-container px-4">
-        <a class="navbar-brand fw-bold fs-4 me-4" routerLink="/home">01Blog</a>
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4 me-4" routerLink="/home">
+          <img src="assets/logo.svg" alt="01Blog logo" width="34" height="34" class="navbar-logo" />
+          <span>01Blog</span>
+        </a>
 
         <div class="app-nav-actions d-flex align-items-center ms-auto gap-3">
           @if (isLoggedIn()) {
