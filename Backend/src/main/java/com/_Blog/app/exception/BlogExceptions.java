@@ -40,13 +40,6 @@ public class BlogExceptions {
         }
     }
 
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
-    public static class UnprocessableEntityException extends RuntimeException {
-        public UnprocessableEntityException(String message) {
-            super(message);
-        }
-    }
-
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public static class InternalServerException extends RuntimeException {
         public InternalServerException(String message) {

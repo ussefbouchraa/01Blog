@@ -7,8 +7,6 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, ChangePasswordRequest, LoginRequest, RegisterRequest } from '../models/auth.model';
 
-export { AuthResponse, ChangePasswordRequest, LoginRequest, RegisterRequest };
-
 @Injectable({
   providedIn: 'root'
 })

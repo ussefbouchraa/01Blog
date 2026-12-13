@@ -5,9 +5,7 @@ package com._Blog.app.user.dto;
 // Role and passwordHash are never accepted here.
 public class UpdateUserRequest {
     private String username;
-    private String email;
     private String bio;
-    private String avatarUrl;
 
     public UpdateUserRequest() {
     }
@@ -20,27 +18,11 @@ public class UpdateUserRequest {
         this.username = username;
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
     public String getBio() {
         return bio;
     }
 
     public void setBio(String bio) {
         this.bio = bio;
-    }
-
-    public String getAvatarUrl() {
-        return avatarUrl;
-    }
-
-    public void setAvatarUrl(String avatarUrl) {
-        this.avatarUrl = avatarUrl;
     }
 }

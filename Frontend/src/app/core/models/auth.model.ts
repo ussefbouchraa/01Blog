@@ -3,7 +3,6 @@
 
 export interface LoginRequest {
   username?: string;
-  usernameOrEmail?: string;
   password: string;
 }
 
@@ -25,12 +24,4 @@ export interface AuthResponse {
   username?: string;
   role?: string;
   userId?: number;
-}
-
-export interface JwtPayload {
-  id: number;
-  sub: string;
-  role: string;
-  exp?: number;
-  iat?: number;
 }

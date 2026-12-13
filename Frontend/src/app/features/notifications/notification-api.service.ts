@@ -17,10 +17,6 @@ export class NotificationApiService {
     return this.api.get<NotificationResponse[]>('/notifications');
   }
 
-  getUnread(): Observable<NotificationResponse[]> {
-    return this.api.get<NotificationResponse[]>('/notifications/unread');
-  }
-
   getUnreadCount(): Observable<number> {
     return this.api.get<number>('/notifications/unread-count');
   }

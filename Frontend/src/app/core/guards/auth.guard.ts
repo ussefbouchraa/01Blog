@@ -1,7 +1,7 @@
 // Purpose: Route guard to protect authenticated-only routes.
 // Checks if user is logged in via AuthService.
 // Redirects to login page if not authenticated.
-import { CanActivateFn, Router, Routes } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 

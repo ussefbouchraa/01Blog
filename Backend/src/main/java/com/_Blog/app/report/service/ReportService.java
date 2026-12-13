@@ -1,7 +1,6 @@
 package com._Blog.app.report.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -32,10 +31,6 @@ public class ReportService {
         this.userRepository = userRepository;
         this.postRepository = postRepository;
         this.securityContext = securityContext;
-    }
-
-    public List<ReportResponse> getAllReports() {
-        return reportRepository.findAll().stream().map(this::toResponse).toList();
     }
 
     public ReportResponse createReport(ReportRequest request) {
