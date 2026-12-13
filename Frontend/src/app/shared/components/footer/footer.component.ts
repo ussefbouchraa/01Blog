@@ -7,10 +7,10 @@ import { Component } from '@angular/core';
   selector: 'app-footer',
   standalone: true,
   template: `
-    <footer class="bg-dark text-light py-3 mt-auto">
-      <div class="container d-flex flex-wrap justify-content-between align-items-center">
-        <span class="fw-bold">01Blog</span>
-        <span class="text-secondary">&copy; {{ currentYear }} 01Blog. All rights reserved.</span>
+    <footer class="app-footer py-3 mt-auto">
+      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="app-footer-brand">01Blog</span>
+        <span class="app-footer-note">&copy; {{ currentYear }} 01Blog</span>
       </div>
     </footer>
   `,

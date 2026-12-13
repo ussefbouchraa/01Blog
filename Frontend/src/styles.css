@@ -115,7 +115,7 @@ main:has(> app-register) {
 .auth-input-group .input-group-text {
   background: #f8fafc;
   border-color: #e2e8f0;
-  color: #94a3b8;
+  color: #64748b;
   border-radius: 12px 0 0 12px;
   padding-left: .9rem;
   padding-right: .9rem;
@@ -129,7 +129,7 @@ main:has(> app-register) {
   border: 1px solid #e2e8f0;
   border-left: 0;
   background: #f8fafc;
-  color: #94a3b8;
+  color: #64748b;
   border-radius: 0 12px 12px 0;
 }
 
@@ -159,6 +159,22 @@ main:has(> app-register) {
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, .25);
 }
+
+/* Footer — soft surface in light mode, solid slate in dark mode */
+.app-footer {
+  background: #f8fafc;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.app-footer-brand {
+  font-weight: 700;
+  color: var(--brand);
+  letter-spacing: -.02em;
+}
+
+.app-footer-note { color: var(--muted); }
 
 .app-navbar .navbar-brand { letter-spacing: -.5px; }
 .app-nav-container { padding-left: 1rem; padding-right: 1rem; }
@@ -869,3 +885,196 @@ main:has(> app-register) {
   padding-top: .75rem;
   border-top: 1px solid #f1f5f9;
 }
+
+/* ============================================================
+   Dark mode
+   Bootstrap 5.3 supplies the base dark palette via
+   data-bs-theme="dark" on <html>; these rules adapt the app's
+   own custom styling to the same blue-dark surface.
+   ============================================================ */
+html[data-bs-theme="dark"] {
+  --brand: #818cf8;
+  --brand-dark: #6366f1;
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --surface: #111827;
+
+  --bs-body-bg: #0b1120;
+  --bs-body-color: #e2e8f0;
+  --bs-secondary-bg: #111827;
+  --bs-tertiary-bg: #1e293b;
+  --bs-border-color: #1e293b;
+  --bs-border-color-translucent: rgba(148, 163, 184, .16);
+}
+
+html[data-bs-theme="dark"] body {
+  background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+/* Surfaces */
+html[data-bs-theme="dark"] .wireframe-card {
+  background-color: var(--surface);
+  border-color: rgba(148, 163, 184, .12);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .35);
+}
+
+html[data-bs-theme="dark"] .post-card:hover,
+html[data-bs-theme="dark"] .feed-post:hover,
+html[data-bs-theme="dark"] .rail-profile:hover {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+}
+
+html[data-bs-theme="dark"] .auth-card {
+  background: var(--surface);
+  border-color: rgba(148, 163, 184, .14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+}
+
+/* Footer uses the requested solid slate in dark mode */
+html[data-bs-theme="dark"] .app-footer {
+  background: #111827;
+  border-top-color: #334155;
+}
+
+/* Utility colors that are fixed to light values in Bootstrap */
+html[data-bs-theme="dark"] .text-dark,
+html[data-bs-theme="dark"] .text-body,
+html[data-bs-theme="dark"] .text-black { color: #e2e8f0 !important; }
+
+html[data-bs-theme="dark"] .text-muted { color: #94a3b8 !important; }
+html[data-bs-theme="dark"] .text-secondary { color: #a3b0c2 !important; }
+html[data-bs-theme="dark"] .text-black-50 { color: #94a3b8 !important; }
+
+html[data-bs-theme="dark"] .bg-white { background-color: #111827 !important; }
+html[data-bs-theme="dark"] .bg-light { background-color: #1e293b !important; }
+
+/* Keep dark text on yellow warning badges */
+html[data-bs-theme="dark"] .bg-warning.text-dark,
+html[data-bs-theme="dark"] .badge.bg-warning { color: #0f172a !important; }
+
+html[data-bs-theme="dark"] hr,
+html[data-bs-theme="dark"] .dropdown-divider { border-color: #1e293b !important; opacity: 1; }
+
+html[data-bs-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+
+/* Auth pages */
+html[data-bs-theme="dark"] .auth-label { color: #cbd5e1; }
+
+html[data-bs-theme="dark"] .auth-input-group .form-control { border-color: #334155; }
+
+html[data-bs-theme="dark"] .auth-input-group .input-group-text,
+html[data-bs-theme="dark"] .auth-toggle {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+html[data-bs-theme="dark"] .auth-toggle:hover { background: rgba(129, 140, 248, .16); color: #c7d2fe; }
+
+html[data-bs-theme="dark"] .alert-danger {
+  background-color: rgba(220, 38, 38, .16);
+  border-color: rgba(248, 113, 113, .32);
+  color: #fca5a5;
+}
+
+html[data-bs-theme="dark"] .alert-success {
+  background-color: rgba(22, 163, 74, .16);
+  border-color: rgba(74, 222, 128, .32);
+  color: #86efac;
+}
+
+html[data-bs-theme="dark"] .alert-secondary {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+/* Navbar dropdowns / notifications */
+html[data-bs-theme="dark"] .notification-menu { border-color: #1e293b !important; }
+html[data-bs-theme="dark"] .notification-unread { background-color: rgba(129, 140, 248, .12) !important; }
+html[data-bs-theme="dark"] .notification-icon { background-color: #1e293b !important; color: #a5b4fc; }
+html[data-bs-theme="dark"] .notification-message { color: #e2e8f0 !important; }
+
+/* Home feed */
+html[data-bs-theme="dark"] .composer-icon {
+  background: linear-gradient(135deg, rgba(129, 140, 248, .18), rgba(34, 211, 238, .14));
+}
+
+html[data-bs-theme="dark"] .composer-card .form-control { background: #0b1120; border-color: #1e293b; }
+html[data-bs-theme="dark"] .composer-card .alert-secondary { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+html[data-bs-theme="dark"] .composer-card .btn-light { background: #1e293b; color: #c7d2fe; }
+html[data-bs-theme="dark"] .composer-card .btn-light:hover { background: #334155; color: #e0e7ff; }
+
+html[data-bs-theme="dark"] .feed-tabs { background: #1e293b; }
+html[data-bs-theme="dark"] .feed-tab { color: #94a3b8; }
+html[data-bs-theme="dark"] .feed-tab.active { background: #334155; color: #c7d2fe; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+
+html[data-bs-theme="dark"] .quick-action:hover { background: #1e293b; }
+html[data-bs-theme="dark"] .quick-action-icon-primary { background: rgba(129, 140, 248, .16); color: #a5b4fc; }
+html[data-bs-theme="dark"] .quick-action-icon-sky { background: rgba(34, 211, 238, .14); color: #67e8f9; }
+html[data-bs-theme="dark"] .quick-action-icon-violet { background: rgba(167, 139, 250, .16); color: #c4b5fd; }
+html[data-bs-theme="dark"] .quick-action-icon-rose { background: rgba(251, 113, 133, .16); color: #fda4af; }
+html[data-bs-theme="dark"] .quick-action-chevron { color: #475569; }
+
+html[data-bs-theme="dark"] .post-avatar-placeholder {
+  background: linear-gradient(135deg, rgba(129, 140, 248, .2), rgba(34, 211, 238, .16));
+}
+html[data-bs-theme="dark"] .post-content { color: #cbd5e1; }
+html[data-bs-theme="dark"] .post-action { color: #94a3b8; }
+html[data-bs-theme="dark"] .post-action:hover { background: #1e293b; color: #c7d2fe; }
+html[data-bs-theme="dark"] .post-action.liked { color: #f87171; }
+html[data-bs-theme="dark"] .post-action.liked:hover { background: rgba(248, 113, 113, .14); color: #fca5a5; }
+
+html[data-bs-theme="dark"] .suggest-follow {
+  background: rgba(129, 140, 248, .16);
+  border-color: rgba(129, 140, 248, .4);
+  color: #c7d2fe;
+}
+html[data-bs-theme="dark"] .suggest-follow:hover { background: #6366f1; border-color: #6366f1; color: #fff; }
+
+/* Profile */
+html[data-bs-theme="dark"] .profile-header-icon,
+html[data-bs-theme="dark"] .profile-modal-icon {
+  background: linear-gradient(135deg, rgba(129, 140, 248, .2), rgba(129, 140, 248, .1));
+  color: #a5b4fc;
+}
+html[data-bs-theme="dark"] .avatar-upload-img,
+html[data-bs-theme="dark"] .avatar-upload-placeholder { border-color: #1e293b; }
+html[data-bs-theme="dark"] .avatar-upload-placeholder {
+  background: linear-gradient(135deg, rgba(129, 140, 248, .2), rgba(34, 211, 238, .16));
+}
+html[data-bs-theme="dark"] .avatar-edit-badge { border-color: #111827; }
+html[data-bs-theme="dark"] .avatar-remove:hover { background: rgba(248, 113, 113, .14); color: #fca5a5; }
+
+html[data-bs-theme="dark"] .feed-more { color: #94a3b8; }
+html[data-bs-theme="dark"] .feed-more:hover { background: #1e293b; color: #c7d2fe; }
+html[data-bs-theme="dark"] .feed-media { background: #0b1120; border-color: #1e293b; }
+html[data-bs-theme="dark"] .feed-actions { border-top-color: #1e293b; }
+
+/* Admin */
+html[data-bs-theme="dark"] .admin-heading h2 { color: #f1f5f9; }
+html[data-bs-theme="dark"] .admin-heading p { color: #94a3b8; }
+html[data-bs-theme="dark"] .adm-card { background: #111827; }
+html[data-bs-theme="dark"] .adm-card-head { background: #111827; border-bottom-color: #1e293b; }
+html[data-bs-theme="dark"] .adm-card-title { color: #f1f5f9; }
+html[data-bs-theme="dark"] .adm-count { background: #1e293b; color: #cbd5e1; }
+html[data-bs-theme="dark"] .adm-tile-users { background: rgba(129, 140, 248, .16); color: #a5b4fc; }
+html[data-bs-theme="dark"] .adm-tile-posts { background: rgba(34, 211, 238, .14); color: #67e8f9; }
+html[data-bs-theme="dark"] .adm-tile-reports { background: rgba(251, 146, 60, .16); color: #fdba74; }
+html[data-bs-theme="dark"] .adm-btn,
+html[data-bs-theme="dark"] .adm-icon-btn { background: #111827; border-color: #334155; color: #cbd5e1; }
+html[data-bs-theme="dark"] .adm-btn:hover:not(:disabled),
+html[data-bs-theme="dark"] .adm-icon-btn:hover:not(:disabled) { background: #1e293b; border-color: #475569; color: #f1f5f9; }
+html[data-bs-theme="dark"] .adm-danger:hover:not(:disabled) { background: rgba(248, 113, 113, .14); border-color: rgba(248, 113, 113, .4); }
+html[data-bs-theme="dark"] .adm-warning:hover:not(:disabled) { background: rgba(251, 191, 36, .14); border-color: rgba(251, 191, 36, .4); }
+html[data-bs-theme="dark"] .adm-success:hover:not(:disabled) { background: rgba(74, 222, 128, .14); border-color: rgba(74, 222, 128, .4); }
+html[data-bs-theme="dark"] .adm-table thead th { background: #0f172a; border-bottom-color: #1e293b; color: #94a3b8; }
+html[data-bs-theme="dark"] .adm-table tbody td { border-bottom-color: #1e293b; }
+html[data-bs-theme="dark"] .adm-table tbody tr:hover { background: #1e293b; }
+html[data-bs-theme="dark"] .adm-table a { color: #a5b4fc; }
+html[data-bs-theme="dark"] .adm-table a:hover { color: #c7d2fe; }
+html[data-bs-theme="dark"] .adm-empty { color: #94a3b8; }
+html[data-bs-theme="dark"] .adm-empty p { color: #94a3b8; }

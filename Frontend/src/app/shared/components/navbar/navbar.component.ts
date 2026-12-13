@@ -24,6 +24,16 @@ import { SettingsModalComponent } from '../settings-modal/settings-modal.compone
         </a>
 
         <div class="app-nav-actions d-flex align-items-center ms-auto gap-3">
+          <!-- Theme toggle -->
+          <button
+            type="button"
+            class="btn btn-link text-white-50 text-decoration-none p-1 hover-light theme-toggle"
+            (click)="toggleTheme()"
+            [attr.title]="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            [attr.aria-label]="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+            <i class="bi fs-5" [ngClass]="isDark ? 'bi-sun-fill' : 'bi-moon-stars-fill'"></i>
+          </button>
+
           @if (isLoggedIn()) {
             <!-- Notifications dropdown -->
             <div class="dropdown notification-dropdown-container">
@@ -286,6 +296,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private routerSubscription?: Subscription;
   private notificationStream?: EventSource;
   markingAllAsRead = false;
+  isDark = typeof document !== 'undefined'
+    && document.documentElement.getAttribute('data-bs-theme') === 'dark';
 
   constructor(
     private auth: AuthService,
@@ -323,6 +335,16 @@ export class NavbarComponent implements OnInit, OnDestroy {
         },
         error: () => {}
       });
+    }
+  }
+
+  toggleTheme(): void {
+    this.isDark = !this.isDark;
+    document.documentElement.setAttribute('data-bs-theme', this.isDark ? 'dark' : 'light');
+    try {
+      localStorage.setItem('theme', this.isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage failures (private mode, disabled storage, etc.)
     }
   }
 
